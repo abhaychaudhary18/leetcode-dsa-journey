@@ -1,35 +1,35 @@
 class Solution {
 public:
-vector<vector<int>>ans;
-int n;
-void dfs(int u, unordered_map<int,vector<int>>&mp){
-    while(mp[u].size()){
-        int v =mp[u].back();
-        mp[u].pop_back();
-        dfs(v,mp);
-        ans.push_back({u,v});
-    }
-}
     vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
-        n=pairs.size();
-        unordered_map<int, vector<int>>mp;
-        unordered_map<int, int>ind;
-        unordered_map<int,int>out;
-        for(auto pair:pairs){
-            mp[pair[0]].push_back(pair[1]);
-            ind[pair[1]]++;
-            out[pair[0]]++;
+        unordered_map<int, vector<int>> into;  // into[b]: the starts of the pairs that end with b
+        unordered_map<int, int> exits;
+        for (auto& p : pairs) {
+            into[p[1]].push_back(p[0]);
+            ++exits[p[0]];
         }
-        for(auto ele:mp){
-            int val = ele.first;
-            if(out[val]-ind[val]==1){
-                dfs(val,mp);
+
+        int last = pairs[0][1];  // anything on a cycle
+        for (auto& [b, starts] : into)
+            if ((int)starts.size() > exits[b]) {  // more entries than exits
+                last = b;
                 break;
             }
+
+        vector<vector<int>> ans;
+        vector<int> stack = {last};
+        while (!stack.empty()) {
+            auto& starts = into[stack.back()];
+            if (!starts.empty()) {
+                stack.push_back(starts.back());
+                starts.pop_back();
+            } else {
+                int a = stack.back();
+                stack.pop_back();
+                if (!stack.empty())
+                    ans.push_back({a, stack.back()});
+            }
         }
-        if(ans.size()==0) dfs(pairs[0][0],mp);
-        reverse(ans.begin(), ans.end());
+
         return ans;
-        
     }
 };
