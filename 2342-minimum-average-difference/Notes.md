@@ -1,0 +1,1 @@
+<h2>minimum-average-difference Notes</h2><hr>[ Time taken: 14d 12hrs 29m 53s ]
